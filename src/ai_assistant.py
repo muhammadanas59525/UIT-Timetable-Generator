@@ -29,7 +29,7 @@ try:
 except ImportError:
     pass
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 
@@ -79,7 +79,8 @@ class GeminiTimetableAssistant:
         timeout_seconds: int = 30,
     ) -> None:
         self.api_key = (api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")).strip()
-        self.model = (model if model is not None else os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)).strip() or DEFAULT_GEMINI_MODEL
+        raw_model = (model if model is not None else os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)).strip()
+        self.model = raw_model.removeprefix("models/") or DEFAULT_GEMINI_MODEL
         self.timeout_seconds = timeout_seconds
 
     @property
@@ -163,9 +164,8 @@ class GeminiTimetableAssistant:
     def _call_gemini(self, prompt: str) -> str:
         url = f"{GEMINI_API_BASE}/{self.model}:generateContent?key={self.api_key}"
         payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
-                "temperature": 0.1,
                 "responseMimeType": "application/json",
             },
         }
@@ -196,7 +196,11 @@ class GeminiTimetableAssistant:
         if not candidates:
             raise RuntimeError("Gemini API returned no candidate responses.")
         parts = candidates[0].get("content", {}).get("parts") or []
-        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+        text = "".join(
+            p.get("text", "")
+            for p in parts
+            if isinstance(p, dict) and not p.get("thought")
+        ).strip()
         if not text:
             raise RuntimeError("Gemini API returned an empty response.")
         return text

@@ -123,7 +123,7 @@ Foreign keys and strict Python validation protect referential integrity (e.g., d
 ## 5. AI-Assisted Feature & Safety Boundary (`src/ai_assistant.py`)
 
 ### Feature: AI Timetable Assistant
-- **Service Used:** Google Gemini Free API (`gemini-2.5-flash` configurable via `GEMINI_MODEL`, authenticated via `GEMINI_API_KEY` env var / `.env`).
+- **Service Used:** Google Gemini Free API (`gemini-3.5-flash-lite` configurable via `GEMINI_MODEL`, authenticated via `GEMINI_API_KEY` env var / `.env`).
 - **Clear Separation of Responsibilities:**
 
 | Responsibility | Handled By |

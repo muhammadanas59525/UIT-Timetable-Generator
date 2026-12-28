@@ -1006,8 +1006,8 @@ class TimetableApp:
         ttk.Combobox(
             top,
             textvariable=self.gemini_model_var,
-            values=["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"],
-            width=18,
+            values=["gemini-3.5-flash-lite", "gemini-3.6-flash"],
+            width=22,
         ).pack(side=tk.LEFT, padx=(0, 10))
         self.ai_key_status = ttk.Label(top, text="", style="Muted.TLabel")
         self.ai_key_status.pack(side=tk.RIGHT)

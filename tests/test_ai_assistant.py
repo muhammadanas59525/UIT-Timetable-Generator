@@ -104,6 +104,50 @@ class TestAIAssistantSafetyGate(unittest.TestCase):
         self.assertEqual(proposal.action, "error")
         self.assertIn("GEMINI_API_KEY", proposal.error_message)
 
+    def test_model_default_prefix_and_request_payload(self) -> None:
+        """Default model is gemini-3.5-flash-lite, strips models/ prefix, and skips thought parts."""
+        self.assertEqual(self.assistant.model, "gemini-3.5-flash-lite")
+        prefixed = GeminiTimetableAssistant(api_key="k", model="models/gemini-3.5-flash-lite")
+        self.assertEqual(prefixed.model, "gemini-3.5-flash-lite")
+
+        captured = {}
+
+        class DummyResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps(
+                    {
+                        "candidates": [
+                            {
+                                "content": {
+                                    "parts": [
+                                        {"thought": True, "text": "thinking..."},
+                                        {"text": '{"action": "clarify", "reasoning": "ok"}'},
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ).encode("utf-8")
+
+        def fake_urlopen(req, timeout=30):
+            captured["url"] = req.full_url
+            captured["body"] = json.loads(req.data.decode("utf-8"))
+            return DummyResp()
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            text = prefixed._call_gemini("hello")
+
+        self.assertIn("models/gemini-3.5-flash-lite:generateContent", captured["url"])
+        self.assertEqual(captured["body"]["contents"][0]["role"], "user")
+        self.assertNotIn("temperature", captured["body"]["generationConfig"])
+        self.assertEqual(json.loads(text)["action"], "clarify")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -25,7 +25,7 @@ A desktop Python (**Tkinter + SQLite**) application that automatically generates
 - **Validated Manual Editing (FR-07):** Click any scheduled class card to change its day, start slot, classroom, or instructor with **Dry-Run Validate** before applying.
 - **Strict Conflict Detection (FR-08):** Detects instructor, room, and section overlaps (including **partial overlaps** between 2-hour labs and 1-hour lectures), instructor unavailability, insufficient room capacity, and lecture/lab room mismatches. Invalid timetables can never be marked `APPROVED`.
 - **SQLite Persistence & Exports (FR-09):** Automatically saves data, schedules, and AI audit history in `data/timetable.db`; supports JSON snapshot loading/saving and exports to **CSV** and formatted **landscape PDF**.
-- **AI Timetable Assistant (FR-10):** Uses the **Google Gemini Free API** (`gemini-2.5-flash`) to translate natural-language edit requests into structured JSON proposals. Every proposal is validated by Python and requires explicit user confirmation before being applied.
+- **AI Timetable Assistant (FR-10):** Uses the **Google Gemini Free API** (`gemini-3.5-flash-lite`) to translate natural-language edit requests into structured JSON proposals. Every proposal is validated by Python and requires explicit user confirmation before being applied.
 
 ---
 
@@ -100,7 +100,7 @@ Prepared prior to implementation inside [`docs/`](docs/):
      ```
      ```env
      GEMINI_API_KEY=your_actual_gemini_api_key
-     GEMINI_MODEL=gemini-2.5-flash
+     GEMINI_MODEL=gemini-3.5-flash-lite
      ```
    - Alternatively, enter the key directly inside the **AI Assistant** tab (masked session field). `.env` is listed in `.gitignore` and never committed.
 
@@ -141,7 +141,7 @@ All **17 unit tests** verify valid generation, instructor/room/section overlap d
 ## AI-Assisted Feature Notes & Critical Evaluation
 
 - **Feature:** **AI Timetable Assistant** (`src/ai_assistant.py`)
-- **API / Model Used:** Google Gemini Free API (`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`) via Python stdlib `urllib.request`, configured with `temperature: 0.1` and `responseMimeType: "application/json"`.
+- **API / Model Used:** Google Gemini Free API (`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`) via Python stdlib `urllib.request`, configured with `responseMimeType: "application/json"`.
 - **Prompt Strategy:** Sends the live timetable entries, configured days, time slots, classrooms (with capacities & types), courses (with lab flag & duration), and instructor availabilities, instructing Gemini to return a single JSON edit proposal (`action`, `entry_id`, `new_day`, `new_slot_id`, `new_room_number`, `new_instructor_id`, `reasoning`, `ambiguity_note`).
 - **What AI Does vs. What the Application Enforces:**
   - **AI (Gemini):** Interprets natural-language intent (e.g., *"Move SCD-6A-1 to Tuesday morning"*) and proposes a structured JSON change.
