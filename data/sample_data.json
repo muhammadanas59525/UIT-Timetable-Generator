@@ -1,0 +1,191 @@
+{
+  "working_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  "time_slots": [
+    { "slot_id": "S1", "start_time": "09:00", "end_time": "10:00" },
+    { "slot_id": "S2", "start_time": "10:00", "end_time": "11:00" },
+    { "slot_id": "S3", "start_time": "11:00", "end_time": "12:00" },
+    { "slot_id": "S4", "start_time": "12:00", "end_time": "13:00" },
+    { "slot_id": "S5", "start_time": "13:00", "end_time": "14:00" },
+    { "slot_id": "S6", "start_time": "14:00", "end_time": "15:00" }
+  ],
+  "sections": [
+    { "section_id": "SE-6A", "name": "BSSE 6A", "student_count": 42 },
+    { "section_id": "SE-6B", "name": "BSSE 6B", "student_count": 28 }
+  ],
+  "instructors": [
+    {
+      "instructor_id": "INS-01",
+      "name": "Dr. Ayesha Khan",
+      "department": "Software Engineering",
+      "available_slots": {
+        "Monday": ["S1", "S2", "S3", "S4"],
+        "Tuesday": ["S1", "S2", "S3", "S4", "S5"],
+        "Wednesday": ["S1", "S2", "S3", "S4"],
+        "Thursday": ["S1", "S2", "S3", "S4", "S5"],
+        "Friday": ["S1", "S2", "S3"]
+      }
+    },
+    {
+      "instructor_id": "INS-02",
+      "name": "Prof. Bilal Ahmed",
+      "department": "Computer Science",
+      "available_slots": {
+        "Monday": ["S1", "S2", "S3", "S4", "S5"],
+        "Tuesday": ["S2", "S3", "S4", "S5", "S6"],
+        "Wednesday": ["S1", "S2", "S3", "S4", "S5"],
+        "Thursday": ["S1", "S2", "S3", "S4"],
+        "Friday": ["S2", "S3", "S4"]
+      }
+    },
+    {
+      "instructor_id": "INS-03",
+      "name": "Ms. Sana Tariq",
+      "department": "Software Engineering",
+      "available_slots": {
+        "Monday": ["S2", "S3", "S4", "S5", "S6"],
+        "Tuesday": ["S1", "S2", "S3", "S4", "S5"],
+        "Wednesday": ["S2", "S3", "S4", "S5", "S6"],
+        "Thursday": ["S2", "S3", "S4", "S5", "S6"],
+        "Friday": ["S1", "S2", "S3", "S4"]
+      }
+    },
+    {
+      "instructor_id": "INS-04",
+      "name": "Dr. Usman Raza",
+      "department": "Computer Engineering",
+      "available_slots": {
+        "Monday": ["S1", "S2", "S3", "S5", "S6"],
+        "Tuesday": ["S1", "S2", "S3", "S4", "S5", "S6"],
+        "Wednesday": ["S1", "S2", "S3", "S4", "S5"],
+        "Thursday": ["S1", "S2", "S3", "S5", "S6"],
+        "Friday": ["S1", "S2", "S3", "S4"]
+      }
+    }
+  ],
+  "classrooms": [
+    { "room_number": "R-101", "capacity": 50, "room_type": "lecture" },
+    { "room_number": "R-102", "capacity": 35, "room_type": "lecture" },
+    { "room_number": "R-103", "capacity": 45, "room_type": "lecture" },
+    { "room_number": "Lab-1", "capacity": 45, "room_type": "lab" }
+  ],
+  "courses": [
+    {
+      "course_code": "SCD-6A",
+      "title": "Software Construction & Dev",
+      "weekly_sessions": 2,
+      "instructor_id": "INS-01",
+      "section_id": "SE-6A",
+      "requires_lab": false,
+      "duration_slots": 1
+    },
+    {
+      "course_code": "SCDL-6A",
+      "title": "SCD Lab",
+      "weekly_sessions": 1,
+      "instructor_id": "INS-01",
+      "section_id": "SE-6A",
+      "requires_lab": true,
+      "duration_slots": 2
+    },
+    {
+      "course_code": "COAL-6A",
+      "title": "Computer Org & Assembly",
+      "weekly_sessions": 2,
+      "instructor_id": "INS-04",
+      "section_id": "SE-6A",
+      "requires_lab": false,
+      "duration_slots": 1
+    },
+    {
+      "course_code": "SPM-6A",
+      "title": "Software Project Management",
+      "weekly_sessions": 2,
+      "instructor_id": "INS-03",
+      "section_id": "SE-6A",
+      "requires_lab": false,
+      "duration_slots": 1
+    },
+    {
+      "course_code": "AI-6B",
+      "title": "Artificial Intelligence",
+      "weekly_sessions": 2,
+      "instructor_id": "INS-02",
+      "section_id": "SE-6B",
+      "requires_lab": false,
+      "duration_slots": 1
+    },
+    {
+      "course_code": "OS-6B",
+      "title": "Operating Systems",
+      "weekly_sessions": 2,
+      "instructor_id": "INS-04",
+      "section_id": "SE-6B",
+      "requires_lab": false,
+      "duration_slots": 1
+    },
+    {
+      "course_code": "OSL-6B",
+      "title": "Operating Systems Lab",
+      "weekly_sessions": 1,
+      "instructor_id": "INS-02",
+      "section_id": "SE-6B",
+      "requires_lab": true,
+      "duration_slots": 2
+    },
+    {
+      "course_code": "SCD-6B",
+      "title": "Software Construction & Dev",
+      "weekly_sessions": 2,
+      "instructor_id": "INS-03",
+      "section_id": "SE-6B",
+      "requires_lab": false,
+      "duration_slots": 1
+    }
+  ],
+  "conflict_demo_entries": [
+    {
+      "entry_id": "SCD-6A-1",
+      "course_code": "SCD-6A",
+      "session_number": 1,
+      "instructor_id": "INS-01",
+      "section_id": "SE-6A",
+      "room_number": "R-101",
+      "day": "Monday",
+      "start_minutes": 540,
+      "end_minutes": 600
+    },
+    {
+      "entry_id": "COAL-6A-1",
+      "course_code": "COAL-6A",
+      "session_number": 1,
+      "instructor_id": "INS-04",
+      "section_id": "SE-6A",
+      "room_number": "R-101",
+      "day": "Monday",
+      "start_minutes": 540,
+      "end_minutes": 600
+    },
+    {
+      "entry_id": "SCDL-6A-1",
+      "course_code": "SCDL-6A",
+      "session_number": 1,
+      "instructor_id": "INS-01",
+      "section_id": "SE-6A",
+      "room_number": "R-102",
+      "day": "Monday",
+      "start_minutes": 540,
+      "end_minutes": 660
+    },
+    {
+      "entry_id": "AI-6B-1",
+      "course_code": "AI-6B",
+      "session_number": 1,
+      "instructor_id": "INS-02",
+      "section_id": "SE-6B",
+      "room_number": "R-102",
+      "day": "Friday",
+      "start_minutes": 840,
+      "end_minutes": 900
+    }
+  ]
+}
