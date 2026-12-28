@@ -17,12 +17,14 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
+from .paths import app_dir
 from .timeslot import format_minutes
 from .timetable import Conflict, Timetable, TimetableEntry
 
 try:
     from dotenv import load_dotenv
 
+    load_dotenv(app_dir() / ".env")
     load_dotenv()
 except ImportError:
     pass

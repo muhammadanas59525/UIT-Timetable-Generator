@@ -16,6 +16,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.paths import default_export_dir
 from src.scheduler import TimetableScheduler
 from src.storage import DEFAULT_SAMPLE_PATH, DatabaseStorage, TimetableExporter
 from src.timetable import Timetable, TimetableEntry
@@ -43,7 +44,7 @@ def run_cli_demo() -> int:
     for c in conflicts:
         print(f"   - {c}")
 
-    export_dir = Path(__file__).resolve().parent.parent / "exports"
+    export_dir = default_export_dir()
     csv_path = TimetableExporter.export_csv(result.timetable, export_dir / "demo_timetable.csv")
     pdf_path = TimetableExporter.export_pdf(result.timetable, export_dir / "demo_timetable.pdf")
     print(f"\n3. Exports Generated:\n   - CSV: {csv_path}\n   - PDF: {pdf_path}")

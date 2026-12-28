@@ -12,11 +12,12 @@ from typing import Any
 from .classroom import Classroom
 from .course import Course
 from .instructor import Instructor
+from .paths import asset_path, default_db_path, default_sample_path
 from .timeslot import StudentSection, TimeSlot, format_minutes, intervals_overlap
 from .timetable import SchedulingDataset, Timetable, TimetableEntry
 
-DEFAULT_SAMPLE_PATH = Path(__file__).resolve().parent.parent / "data" / "sample_data.json"
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "timetable.db"
+DEFAULT_SAMPLE_PATH = default_sample_path()
+DEFAULT_DB_PATH = default_db_path()
 
 
 class DatabaseStorage:
@@ -442,7 +443,8 @@ class TimetableExporter:
             "APPROVED (0 Conflicts)" if (timetable.is_approved and not conflicts)
             else f"UNAPPROVED ({len(conflicts)} Conflict(s))"
         )
-        story = [
+        logo_file = asset_path("logo.png")
+        title_block = [
             Paragraph(title, header_style),
             Paragraph(
                 f"View: {filter_label} &nbsp;|&nbsp; Status: <b>{status_text}</b> "
@@ -451,6 +453,27 @@ class TimetableExporter:
                 sub_style,
             ),
         ]
+        if logo_file.exists():
+            from reportlab.platypus import Image as RLImage
+
+            hdr_tbl = Table(
+                [[RLImage(str(logo_file), width=1.45 * cm, height=1.45 * cm), title_block]],
+                colWidths=[1.75 * cm, landscape(A4)[0] - 3.75 * cm],
+            )
+            hdr_tbl.setStyle(
+                TableStyle(
+                    [
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                        ("TOPPADDING", (0, 0), (-1, -1), 0),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
+            story = [hdr_tbl]
+        else:
+            story = list(title_block)
 
         data = [[Paragraph("<b>Time Slot</b>", hdr_cell_style)] + [Paragraph(f"<b>{d}</b>", hdr_cell_style) for d in days]]
         conflict_cells: list[tuple[int, int]] = []

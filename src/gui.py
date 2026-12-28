@@ -12,6 +12,7 @@ from .ai_assistant import AIProposal, DEFAULT_GEMINI_MODEL, GeminiTimetableAssis
 from .classroom import Classroom
 from .course import Course
 from .instructor import Instructor
+from .paths import asset_path
 from .scheduler import TimetableScheduler
 from .storage import DEFAULT_SAMPLE_PATH, DatabaseStorage, TimetableExporter
 from .timeslot import StudentSection, TimeSlot, intervals_overlap
@@ -62,12 +63,52 @@ class TimetableApp:
 
         self.assistant = GeminiTimetableAssistant()
         self.current_proposal: AIProposal | None = None
+        self._window_icon_photo = None
+        self._header_logo_photo = None
 
+        self._load_logo_assets()
         self._setup_styles()
         self._build_header()
         self._build_notebook()
         self._build_status_bar()
         self.refresh_all_views()
+
+    def _load_logo_assets(self) -> None:
+        logo_png = asset_path("logo.png")
+        logo_ico = asset_path("logo.ico")
+        if logo_ico.exists():
+            try:
+                self.root.iconbitmap(str(logo_ico))
+            except tk.TclError:
+                pass
+        if not logo_png.exists():
+            return
+        try:
+            from PIL import Image, ImageDraw, ImageTk
+
+            raw = Image.open(logo_png).convert("RGBA")
+            # Window icon (64x64)
+            icon_img = raw.resize((64, 64), Image.Resampling.LANCZOS)
+            self._window_icon_photo = ImageTk.PhotoImage(icon_img)
+            self.root.iconphoto(True, self._window_icon_photo)
+
+            # Circular white badge logo for dark header (50x50 with anti-aliased circle)
+            badge_size = 50
+            canvas = Image.new("RGBA", (badge_size * 2, badge_size * 2), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(canvas)
+            draw.ellipse([2, 2, badge_size * 2 - 3, badge_size * 2 - 3], fill=(255, 255, 255, 255))
+            inner = raw.resize((badge_size * 2 - 12, badge_size * 2 - 12), Image.Resampling.LANCZOS)
+            canvas.paste(inner, (6, 6), inner)
+            badge = canvas.resize((badge_size, badge_size), Image.Resampling.LANCZOS)
+            self._header_logo_photo = ImageTk.PhotoImage(badge)
+        except Exception:
+            try:
+                fallback = tk.PhotoImage(file=str(logo_png))
+                self._window_icon_photo = fallback
+                self.root.iconphoto(True, fallback)
+                self._header_logo_photo = fallback.subsample(4, 4)
+            except tk.TclError:
+                self._header_logo_photo = None
 
     def _setup_styles(self) -> None:
         style = ttk.Style(self.root)
@@ -101,12 +142,16 @@ class TimetableApp:
         style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#e2e8f0", foreground=TEXT_DARK)
 
     def _build_header(self) -> None:
-        header = tk.Frame(self.root, bg=BG_HEADER, height=62)
+        header = tk.Frame(self.root, bg=BG_HEADER, height=68)
         header.pack(fill=tk.X, side=tk.TOP)
         header.pack_propagate(False)
 
+        if self._header_logo_photo is not None:
+            logo_label = tk.Label(header, image=self._header_logo_photo, bg=BG_HEADER, borderwidth=0)
+            logo_label.pack(side=tk.LEFT, padx=(16, 4), pady=8)
+
         left = tk.Frame(header, bg=BG_HEADER)
-        left.pack(side=tk.LEFT, padx=18, pady=8)
+        left.pack(side=tk.LEFT, padx=(8 if self._header_logo_photo is not None else 18, 12), pady=10)
         tk.Label(
             left,
             text="Smart University Timetable Generator",
@@ -116,7 +161,7 @@ class TimetableApp:
         ).pack(anchor="w")
         tk.Label(
             left,
-            text="CSE-301 Software Construction & Development  ·  Lab #12  ·  M.Anas (24SP-019-SE)",
+            text="UIT University  ·  CSE-301 Software Construction & Development  ·  Lab #12  ·  M.Anas (24SP-019-SE)",
             bg=BG_HEADER,
             fg="#cbd5e1",
             font=("Segoe UI", 8),

@@ -1,4 +1,8 @@
-# Smart University Timetable Generator
+<p align="center">
+  <img src="assets/logo.png" alt="UIT University Logo" width="110" />
+</p>
+
+<h1 align="center">Smart University Timetable Generator</h1>
 
 **Course:** CSE-301 — Software Construction and Development (Fall 2026)  
 **Lab:** Lab #12 — Smart University Timetable Generator  
@@ -121,6 +125,16 @@ python3 -m src.main --demo
 python3 -m unittest discover -s tests -v
 ```
 All **17 unit tests** verify valid generation, instructor/room/section overlap detection, partial overlaps, invalid manual edits, room capacity/type rejection, approval guards, SQLite persistence, CSV/PDF export, and the AI validation gate.
+
+### Build Standalone Executable (`.exe` on Windows / Binary on Linux)
+- **Windows (one-click):** Double-click [`build_exe.bat`](build_exe.bat) or run:
+  ```bat
+  pip install -r requirements.txt pyinstaller
+  pyinstaller --clean --noconfirm SmartTimetableGenerator.spec
+  ```
+  This outputs **`dist\SmartTimetableGenerator.exe`** with the UIT University logo embedded as both the app icon and header/PDF logo.
+- **GitHub Actions (automatic Windows `.exe`):** Pushing to `main` triggers [`.github/workflows/build-windows-exe.yml`](.github/workflows/build-windows-exe.yml), which runs all tests and uploads **`SmartTimetableGenerator.exe`** as a downloadable build artifact.
+- **Linux:** Run `pyinstaller --clean --noconfirm SmartTimetableGenerator.spec` to produce `dist/SmartTimetableGenerator`.
 
 ---
 
